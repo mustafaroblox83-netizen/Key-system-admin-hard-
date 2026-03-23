@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H4ll0 Admin Hub | Key System</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #080c14;
+    --bg2:     #0c121e;
+    --bg3:     #101828;
+    --card:    #121c2e;
+    --accent:  #1e64dc;
+    --glow:    #3c8cff;
+    --dim2:    #143c8c;
+    --text:    #c8dcff;
+    --sub:     #6482b4;
+    --dim:     #324672;
+    --green:   #32c878;
+    --gold:    #ffc832;
+    --red:     #dc3232;
+    --border:  #1e3c6e;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .grid-bg {
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(30,100,220,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30,100,220,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .orb1 {
+    position:fixed; width:400px; height:400px;
+    border-radius:50%; pointer-events:none; z-index:0;
+    background: radial-gradient(circle, rgba(30,100,220,0.08) 0%, transparent 70%);
+    top:-100px; left:-100px;
+  }
+  .orb2 {
+    position:fixed; width:300px; height:300px;
+    border-radius:50%; pointer-events:none; z-index:0;
+    background: radial-gradient(circle, rgba(60,140,255,0.06) 0%, transparent 70%);
+    bottom:-50px; right:-50px;
+  }
+
+  .wrap {
+    position:relative; z-index:1;
+    max-width:500px; margin:0 auto;
+    padding:40px 20px 80px;
+  }
+
+  .header { text-align:center; margin-bottom:36px; animation:fadeDown .7s ease both; }
+  .shield {
+    font-size:68px; display:block; margin-bottom:12px;
+    filter:drop-shadow(0 0 22px rgba(30,100,220,.8));
+    animation:shieldPulse 2.5s ease-in-out infinite;
+  }
+  @keyframes shieldPulse {
+    0%,100%{ transform:scale(1); filter:drop-shadow(0 0 22px rgba(30,100,220,.8)); }
+    50%    { transform:scale(1.06); filter:drop-shadow(0 0 38px rgba(60,140,255,1)); }
+  }
+  .header h1 {
+    font-family:'Rajdhani',sans-serif;
+    font-size:30px; font-weight:700;
+    color:var(--glow); letter-spacing:3px;
+    text-shadow:0 0 30px rgba(30,100,220,.7);
+  }
+  .header p { color:var(--sub); font-size:12px; margin-top:6px; letter-spacing:2px; text-transform:uppercase; }
+  .admin-badge {
+    display:inline-block; margin-top:10px;
+    background:rgba(30,100,220,.12);
+    border:1px solid rgba(30,100,220,.4);
+    border-radius:99px; padding:4px 14px;
+    font-size:11px; color:var(--glow); letter-spacing:1px;
+  }
+
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(18px)}  to{opacity:1;transform:translateY(0)} }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 14px;
+    animation: fadeUp .5s ease both;
+  }
+
+  .card-title {
+    font-family:'Rajdhani',sans-serif;
+    font-size:13px; font-weight:700;
+    color:var(--glow); letter-spacing:2px;
+    text-transform:uppercase; margin-bottom:14px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .card-title::after {
+    content:''; flex:1; height:1px;
+    background:linear-gradient(to right, var(--border), transparent);
+  }
+
+  .progress-wrap {
+    background:var(--bg2); border-radius:99px;
+    height:6px; margin:10px 0 6px; overflow:hidden;
+  }
+  .progress-fill {
+    height:100%;
+    background:linear-gradient(90deg, var(--dim2), var(--accent), var(--glow));
+    border-radius:99px; transition:width .5s ease;
+  }
+  .progress-txt { font-size:10px; color:var(--dim); text-align:right; margin-bottom:12px; }
+
+  .task {
+    display:flex; align-items:center; gap:12px;
+    padding:12px 14px;
+    background:var(--bg3); border:1px solid var(--border);
+    border-radius:10px; margin-bottom:10px;
+    transition:border-color .3s, background .3s;
+  }
+  .task.done { border-color:var(--green); background:rgba(50,200,120,.06); }
+  .task.locked { opacity:0.5; }
+  .task-box {
+    width:24px; height:24px; flex-shrink:0;
+    border-radius:6px; border:2px solid var(--border);
+    background:var(--bg2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; transition:all .2s;
+  }
+  .task.done .task-box { background:var(--green); border-color:var(--green); }
+  .task-info { flex:1; }
+  .task-label { font-size:13px; font-weight:600; }
+  .task.done .task-label { color:var(--green); }
+  .task-desc { font-size:10px; color:var(--dim); margin-top:2px; }
+
+  .btn {
+    border:none; cursor:pointer;
+    font-family:'Outfit',sans-serif; font-weight:600; font-size:12px;
+    border-radius:8px; padding:9px 18px; transition:all .2s;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-blue  { background:var(--accent); color:#c8dcff; box-shadow:0 4px 14px rgba(30,100,220,.4); }
+  .btn-blue:hover { background:var(--glow); transform:translateY(-1px); }
+  .btn-ghost { background:var(--bg3); color:var(--text); border:1px solid var(--border); }
+  .btn-ghost:hover { border-color:var(--accent); color:var(--glow); }
+  .btn-green { background:var(--green); color:#fff; }
+  .btn-blue:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+
+  #key-section { display:none; }
+  #key-section.show { display:block; animation:fadeUp .4s ease both; }
+
+  .key-box {
+    background:var(--bg2);
+    border:1.5px solid var(--accent);
+    border-radius:10px; padding:14px 16px; margin-bottom:14px;
+    box-shadow:0 0 24px rgba(30,100,220,.2);
+  }
+  .key-label {
+    font-size:10px; color:var(--glow);
+    font-family:'Rajdhani',sans-serif;
+    letter-spacing:2px; text-transform:uppercase; margin-bottom:6px;
+  }
+  .key-value {
+    font-family:'Share Tech Mono',monospace;
+    font-size:18px; color:var(--text);
+    letter-spacing:2px; word-break:break-all;
+    text-shadow:0 0 10px rgba(30,100,220,.5);
+  }
+  .key-expire { font-size:10px; color:var(--dim); margin-top:6px; }
+  .key-expire span { color:var(--green); }
+
+  .copy-row { display:flex; gap:10px; }
+  .copy-row .btn { flex:1; justify-content:center; padding:10px; }
+
+  .notice {
+    display:flex; gap:10px; align-items:flex-start;
+    padding:11px 14px;
+    background:rgba(30,100,220,.07);
+    border:1px solid rgba(30,100,220,.2);
+    border-radius:9px; font-size:11px; color:var(--sub);
+    margin-bottom:10px;
+  }
+  .notice .ic { font-size:14px; flex-shrink:0; margin-top:1px; }
+
+  .step {
+    display:flex; align-items:flex-start; gap:12px;
+    padding:11px 14px;
+    background:var(--bg3); border:1px solid var(--border);
+    border-radius:10px; margin-bottom:8px;
+  }
+  .step.active { border-color:var(--accent); }
+  .step.done2  { border-color:var(--green); }
+  .step-num {
+    width:26px; height:26px; flex-shrink:0;
+    border-radius:50%; border:2px solid var(--border);
+    background:var(--bg2);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Rajdhani',sans-serif;
+    font-weight:700; font-size:13px; color:var(--dim);
+    transition:all .3s;
+  }
+  .step.active .step-num { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .step.done2  .step-num { background:var(--green); border-color:var(--green); color:#fff; }
+  .step-label { font-weight:600; font-size:13px; }
+  .step.active .step-label { color:var(--glow); }
+  .step.done2  .step-label { color:var(--green); }
+  .step-desc { font-size:10px; color:var(--dim); margin-top:2px; }
+
+  #toast {
+    position:fixed; bottom:28px; left:50%;
+    transform:translateX(-50%) translateY(80px);
+    background:var(--card); border:1px solid var(--border);
+    border-radius:10px; padding:11px 20px;
+    font-size:13px; font-weight:600; color:var(--text);
+    box-shadow:0 8px 30px rgba(0,0,0,.6);
+    z-index:999; transition:transform .3s ease;
+    display:flex; align-items:center; gap:8px;
+    pointer-events:none; white-space:nowrap;
+  }
+  #toast.show { transform:translateX(-50%) translateY(0); }
+
+  footer {
+    text-align:center; color:var(--dim);
+    font-size:11px; margin-top:24px;
+    position:relative; z-index:1;
+  }
+  footer a { color:var(--accent); text-decoration:none; }
+  footer a:hover { color:var(--glow); }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="orb1"></div>
+<div class="orb2"></div>
+
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <span class="shield">🛡️</span>
+    <h1>H4LL0 ADMIN HUB</h1>
+    <p>Key System  •  Admin Panel</p>
+    <span class="admin-badge">⚙ 3 TASKS REQUIRED</span>
+  </div>
+
+  <!-- Task Card -->
+  <div class="card">
+    <div class="card-title">⚙ Selesaikan 3 Task</div>
+
+    <div class="notice">
+      <span class="ic">🛡️</span>
+      <span>Selesaikan <b>3 task</b> secara berurutan untuk mendapatkan key akses <b>H4ll0 Admin Hub</b>. Key <b>tidak pernah expired</b>!</span>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="progress-txt" id="progressTxt">0 / 3 task selesai</div>
+
+    <!-- Task 1: TikTok -->
+    <div class="task" id="task1">
+      <div class="task-box" id="check1"></div>
+      <div class="task-info">
+        <div class="task-label">🎵 Follow TikTok</div>
+        <div class="task-desc">Follow <b style="color:var(--glow)">@h4ll0.w0rld.hub</b> di TikTok</div>
+      </div>
+      <button class="btn btn-blue" id="tiktokBtn" onclick="openTikTok()">Follow</button>
+    </div>
+
+    <!-- Task 2: YouTube -->
+    <div class="task locked" id="task2">
+      <div class="task-box" id="check2"></div>
+      <div class="task-info">
+        <div class="task-label">▶️ Subscribe YouTube</div>
+        <div class="task-desc">Subscribe channel <b style="color:var(--glow)">@Stick-figure-tdl</b></div>
+      </div>
+      <button class="btn btn-blue" id="ytBtn" onclick="openYT()" disabled>Subscribe</button>
+    </div>
+
+    <!-- Task 3: Discord -->
+    <div class="task locked" id="task3">
+      <div class="task-box" id="check3"></div>
+      <div class="task-info">
+        <div class="task-label">💬 Join Discord Server</div>
+        <div class="task-desc">Join server <b style="color:var(--glow)">H4ll0 W0rld Hub</b> di Discord</div>
+      </div>
+      <button class="btn btn-blue" id="discordBtn" onclick="openDiscord()" disabled>Join</button>
+    </div>
+
+    <button class="btn btn-blue" id="getKeyBtn"
+      style="width:100%;justify-content:center;padding:13px;margin-top:6px;font-size:14px;letter-spacing:1px;"
+      onclick="showKey()" disabled>
+      🛡️ Dapatkan Admin Key
+    </button>
+  </div>
+
+  <!-- Key Section -->
+  <div class="card" id="key-section">
+    <div class="card-title">✅ Admin Key Berhasil Didapat</div>
+
+    <div class="key-box">
+      <div class="key-label">🛡️ H4ll0 Admin Hub Key</div>
+      <div class="key-value">Admin_key_Cheat</div>
+      <div class="key-expire">Status: <span>✅ Tidak pernah expired!</span></div>
+    </div>
+
+    <div class="copy-row">
+      <button class="btn btn-blue" onclick="copyKey()">📋 Copy Key</button>
+      <button class="btn btn-ghost" onclick="copyKey()">🔄 Copy Ulang</button>
+    </div>
+
+    <div class="notice" style="margin-top:12px;margin-bottom:0;border-color:rgba(30,100,220,.3);background:rgba(30,100,220,.06);">
+      <span class="ic">💡</span>
+      <span>Paste key ini di <b>GUI H4ll0 Admin Hub</b> → input key → klik Enter untuk akses admin panel.</span>
+    </div>
+  </div>
+
+  <!-- How to use -->
+  <div class="card">
+    <div class="card-title">🎮 Cara Pakai</div>
+
+    <div class="step done2">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-label">Jalankan Script di Executor</div>
+        <div class="step-desc">Paste loadstring Admin Hub ke Delta / executor kamu</div>
+      </div>
+    </div>
+    <div class="step active" id="s2">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-label">Selesaikan 3 Task</div>
+        <div class="step-desc">TikTok + YouTube + Discord → dapatkan admin key</div>
+      </div>
+    </div>
+    <div class="step" id="s3">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-label">Input Key di GUI</div>
+        <div class="step-desc">Paste key → Enter → akses admin panel! 🛡️</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast">
+  <span id="toastIcon">🛡️</span>
+  <span id="toastMsg">Copied!</span>
+</div>
+
+<footer>
+  <p>🛡️ H4ll0 Admin Hub  •  Admin Panel</p>
+  <p style="margin-top:5px">TikTok: <a href="https://tiktok.com/@h4ll0.w0rld.hub" target="_blank">@h4ll0.w0rld.hub</a></p>
+  <p style="margin-top:5px">YouTube: <a href="https://youtube.com/@stick-figure-tdl" target="_blank">@Stick-figure-tdl</a></p>
+  <p style="margin-top:5px">Discord: <a href="https://discord.gg/xCV9Tf4y5N" target="_blank">discord.gg/xCV9Tf4y5N</a></p>
+  <p style="margin-top:5px;color:var(--dim)">© 2026 H4ll0 W0rld Hub</p>
+</footer>
+
+<script>
+  let task1Done = false;
+  let task2Done = false;
+  let task3Done = false;
+  let taskCount = 0;
+
+  function updateProgress() {
+    const pct = (taskCount / 3) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressTxt').textContent = taskCount + ' / 3 task selesai';
+  }
+
+  function checkAllDone() {
+    if (task1Done && task2Done && task3Done) {
+      const getBtn = document.getElementById('getKeyBtn');
+      getBtn.disabled = false;
+      getBtn.textContent = '🛡️ Dapatkan Admin Key Sekarang!';
+      showToast('✅', 'Semua task selesai! Key siap!');
+    }
+  }
+
+  function openTikTok() {
+    window.open('https://tiktok.com/@h4ll0.w0rld.hub', '_blank');
+    const btn = document.getElementById('tiktokBtn');
+    btn.textContent = '⏳ Menunggu...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      task1Done = true;
+      taskCount++;
+      btn.textContent = '✅ Followed!';
+      btn.classList.remove('btn-blue');
+      btn.classList.add('btn-green');
+      document.getElementById('task1').classList.add('done');
+      document.getElementById('task1').classList.remove('locked');
+      document.getElementById('check1').textContent = '✓';
+      updateProgress();
+
+      // Unlock task 2
+      const ytBtn = document.getElementById('ytBtn');
+      ytBtn.disabled = false;
+      document.getElementById('task2').classList.remove('locked');
+      showToast('🎵', 'TikTok follow dicatat!');
+      checkAllDone();
+    }, 5000);
+  }
+
+  function openYT() {
+    window.open('https://youtube.com/@stick-figure-tdl?si=6tTxDU_1zsjexiOh', '_blank');
+    const btn = document.getElementById('ytBtn');
+    btn.textContent = '⏳ Menunggu...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      task2Done = true;
+      taskCount++;
+      btn.textContent = '✅ Subscribed!';
+      btn.classList.remove('btn-blue');
+      btn.classList.add('btn-green');
+      document.getElementById('task2').classList.add('done');
+      document.getElementById('task2').classList.remove('locked');
+      document.getElementById('check2').textContent = '✓';
+      updateProgress();
+
+      // Unlock task 3
+      const discordBtn = document.getElementById('discordBtn');
+      discordBtn.disabled = false;
+      document.getElementById('task3').classList.remove('locked');
+      showToast('▶️', 'YouTube subscribe dicatat!');
+      checkAllDone();
+    }, 5000);
+  }
+
+  function openDiscord() {
+    window.open('https://discord.gg/xCV9Tf4y5N', '_blank');
+    const btn = document.getElementById('discordBtn');
+    btn.textContent = '⏳ Menunggu...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      task3Done = true;
+      taskCount++;
+      btn.textContent = '✅ Joined!';
+      btn.classList.remove('btn-blue');
+      btn.classList.add('btn-green');
+      document.getElementById('task3').classList.add('done');
+      document.getElementById('task3').classList.remove('locked');
+      document.getElementById('check3').textContent = '✓';
+      updateProgress();
+      showToast('💬', 'Discord join dicatat!');
+      checkAllDone();
+    }, 4000);
+  }
+
+  function showKey() {
+    if (!task1Done || !task2Done || !task3Done) return;
+
+    const ks = document.getElementById('key-section');
+    ks.classList.add('show');
+    ks.scrollIntoView({behavior:'smooth', block:'center'});
+
+    document.getElementById('s2').classList.remove('active');
+    document.getElementById('s2').classList.add('done2');
+    document.getElementById('s3').classList.add('active');
+
+    showToast('🛡️', 'Admin Key siap! Copy sekarang!');
+  }
+
+  function copyKey() {
+    navigator.clipboard.writeText('Admin_key_Cheat').catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = 'Admin_key_Cheat';
+      document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta);
+    });
+    showToast('📋', 'Admin Key berhasil dicopy!');
+  }
+
+  let toastTimer;
+  function showToast(icon, msg) {
+    clearTimeout(toastTimer);
+    document.getElementById('toastIcon').textContent = icon;
+    document.getElementById('toastMsg').textContent = msg;
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>
